@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.6 Inheriting Chinese Culture — Revision Games</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js for cheerful synthesized sound effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts: Fredoka (playful headers) & Inter (clear body text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Custom Game Styling & Animations */
+    :root {
+      --bg-parchment: #fdf8ef;
+      --red-lacquer: #c83e37;
+      --gold-imperial: #e5a93c;
+      --jade-green: #2c8c6c;
+      --ink-dark: #2b241d;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-parchment);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(229, 169, 60, 0.14) 0%, transparent 32%),
+        radial-gradient(circle at 88% 82%, rgba(200, 62, 55, 0.10) 0%, transparent 35%),
+        radial-gradient(circle at 50% 50%, rgba(44, 140, 108, 0.06) 0%, transparent 60%);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Tactile 3D-style game buttons */
+    .game-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+    }
+    .game-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+    }
+    .game-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    /* Card hover lift */
+    .hub-card {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .hub-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 28px -8px rgba(43, 36, 29, 0.16);
+    }
+
+    /* Feedback animations */
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-pop { animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .animate-shake { animation: shake 0.36s ease-in-out; }
+    .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+
+    /* Decorative Chinese cloud border strip */
+    .header-pattern {
+      background: linear-gradient(135deg, #b8322a 0%, #d44d3a 55%, #e07b39 100%);
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Custom scrollbar for study notes modal */
+    .custom-scroll::-webkit-scrollbar { width: 8px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f3eadb; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #d4a359; border-radius: 999px; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-amber-200">
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Navigation Bar -->
+  <header class="header-pattern text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-amber-300/25 border-2 border-amber-200/70 flex items-center justify-center text-2xl shadow-inner">
+          🏮
+        </div>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-amber-100 font-semibold leading-none">Primary 4A Humanities · Unit 3 Ch.6</p>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">Inheriting Chinese Culture</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Total Stars Pill -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-black/20 px-3 py-1.5 rounded-full border border-white/20 text-sm font-bold">
+          <span>⭐</span>
+          <span id="header-stars">0 / 18</span>
+        </div>
+
+        <!-- Study Notes Button -->
+        <button onclick="openNotesModal()" class="game-btn bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <span>📖</span>
+          <span class="hidden xs:inline">Notes</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="sound-toggle-btn" onclick="toggleSound()" class="game-btn bg-white/20 hover:bg-white/30 text-white font-bold text-sm px-3 py-2 rounded-xl border border-white/25" title="Toggle Sound">
+          🔊
+        </button>
+
+        <!-- Home Button (visible during games) -->
+        <button id="home-btn" onclick="goHome()" class="hidden game-btn bg-white text-red-700 hover:bg-amber-50 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl">
+          🏠 Hub
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== HUB SCREEN ==================== -->
+    <section id="hub-screen" class="animate-pop">
+      <!-- Welcome Banner -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-amber-200/80 mb-7 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
+          <div>
+            <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+              ✨ 6 Interactive Revision Games
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-stone-800 mb-1">
+              Ready to Master Chinese Culture?
+            </h2>
+            <p class="text-stone-600 text-sm sm:text-base max-w-xl">
+              Play through all 6 games covering Parts 1 to 7 of your revision notes. Collect all <strong>18 stars</strong> to become a Cultural Heritage Master!
+            </p>
+          </div>
+          <!-- Progress Summary Box -->
+          <div class="w-full md:w-auto bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center justify-between md:flex-col md:items-end gap-2 shrink-0">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🏆</span>
+              <span class="font-display text-xl font-bold text-amber-900" id="hub-stars-text">0 / 18 Stars</span>
+            </div>
+            <div class="w-36 sm:w-44 h-3 bg-amber-200/70 rounded-full overflow-hidden">
+              <div id="hub-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-red-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <button onclick="openResetModal()" class="text-xs text-stone-400 hover:text-red-600 underline font-medium">
+              Reset Progress
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Game Cards Grid -->
+      <div id="game-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== GAME STAGE SCREEN ==================== -->
+    <section id="game-screen" class="hidden">
+      <!-- Top Status Strip -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-amber-200/80 mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="stage-icon" class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl bg-amber-100 border border-amber-300">
+            🏮
+          </div>
+          <div>
+            <p id="stage-part-label" class="text-xs font-bold uppercase tracking-wider text-amber-700">Game 1 · Notes Part 1</p>
+            <h2 id="stage-title" class="text-lg sm:text-xl font-bold text-stone-800 leading-tight">24 Solar Terms Sorter</h2>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+          <div class="flex items-center gap-2 bg-stone-100 px-3 py-1.5 rounded-xl text-sm font-bold text-stone-700">
+            <span>Q:</span>
+            <span id="stage-progress-text">1 / 10</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-sm font-bold text-emerald-700">
+            <span>🎯</span>
+            <span id="stage-score-text">0</span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+          <div id="stage-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Game Body -->
+      <div id="game-body" class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border-2 border-stone-200/90 min-h-[380px] flex flex-col justify-between">
+        <!-- Rendered dynamically per game & question -->
+      </div>
+
+      <!-- Feedback Banner (Inline, replaces alerts) -->
+      <div id="feedback-banner" class="hidden mt-4 rounded-2xl p-4 border-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-pop">
+        <div class="flex items-start gap-3">
+          <span id="feedback-emoji" class="text-2xl mt-0.5">✅</span>
+          <div>
+            <h4 id="feedback-heading" class="font-display font-bold text-base"></h4>
+            <p id="feedback-detail" class="text-sm opacity-90"></p>
+          </div>
+        </div>
+        <button id="next-btn" onclick="nextStep()" class="game-btn shrink-0 w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-500">
+          Next →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== RESULT SCREEN ==================== -->
+    <section id="result-screen" class="hidden animate-pop">
+      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-lg border-2 border-amber-300 max-w-2xl mx-auto text-center">
+        <div id="result-badge" class="text-6xl mb-3 animate-float">🏆</div>
+        <p id="result-game-name" class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1"></p>
+        <h2 id="result-headline" class="text-3xl font-bold text-stone-800 mb-2">Well Done!</h2>
+        <p id="result-subtext" class="text-stone-600 mb-5"></p>
+
+        <!-- Stars Earned -->
+        <div id="result-stars" class="flex items-center justify-center gap-3 text-4xl sm:text-5xl mb-6">
+          <span>⭐</span><span>⭐</span><span>⭐</span>
+        </div>
+
+        <!-- Score Stats -->
+        <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-7">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+            <p class="text-xs font-bold text-amber-700 uppercase">Score</p>
+            <p id="result-score" class="text-2xl font-display font-bold text-stone-800">10 / 10</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <p class="text-xs font-bold text-emerald-700 uppercase">Accuracy</p>
+            <p id="result-accuracy" class="text-2xl font-display font-bold text-emerald-700">100%</p>
+          </div>
+        </div>
+
+        <!-- Mistake Review (if any) -->
+        <div id="mistake-review-box" class="hidden text-left bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 mb-7">
+          <h3 class="font-display font-bold text-rose-800 mb-2 flex items-center gap-2">
+            <span>📝</span> Let's Review Your Mistakes:
+          </h3>
+          <ul id="mistake-list" class="space-y-2 text-sm text-stone-700"></ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="replayCurrentGame()" class="game-btn bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold px-6 py-3 rounded-2xl">
+            🔄 Play Again
+          </button>
+          <button id="next-game-btn" onclick="playNextGame()" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-2xl">
+            Next Game →
+          </button>
+          <button onclick="goHome()" class="game-btn bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold px-6 py-3 rounded-2xl">
+            🏠 Back to Hub
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center py-4 text-xs text-stone-500">
+    Primary 4A Humanities · Unit 3 World Cultures · Ch. 6 Inheriting Chinese Culture Revision Arcade
+  </footer>
+
+  <!-- ==================== STUDY NOTES MODAL ==================== -->
+  <div id="notes-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border-2 border-amber-300 overflow-hidden animate-pop">
+      <div class="bg-amber-100 px-5 py-4 flex items-center justify-between border-b border-amber-200">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📖</span>
+          <h3 class="text-xl font-bold text-amber-950">Quick Revision Notes (Parts 1–7)</h3>
+        </div>
+        <button onclick="closeNotesModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-100 text-stone-700 font-bold text-lg flex items-center justify-center border border-amber-200">
+          ✕
+        </button>
+      </div>
+      <!-- Tabs -->
+      <div id="notes-tabs" class="flex flex-wrap gap-1.5 px-5 py-3 bg-amber-50/70 border-b border-amber-200"></div>
+      <!-- Tab Body -->
+      <div id="notes-content" class="p-5 overflow-y-auto custom-scroll text-sm sm:text-base text-stone-700 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRM MODAL ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-rose-200 text-center animate-pop">
+      <div class="text-4xl mb-2">🧹</div>
+      <h3 class="text-xl font-bold text-stone-800 mb-2">Reset All Progress?</h3>
+      <p class="text-sm text-stone-600 mb-5">This will clear all stars and best scores across all 6 games.</p>
+      <div class="flex justify-center gap-3">
+        <button onclick="closeResetModal()" class="game-btn bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold px-5 py-2.5 rounded-xl">
+          Cancel
+        </button>
+        <button onclick="confirmResetProgress()" class="game-btn bg-rose-600 hover:bg-rose-500 text-white font-bold px-5 py-2.5 rounded-xl">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SOUND ENGINE (Tone.js with safe fallback & mute toggle)
+       ========================================================================= */
+    let soundEnabled = true;
+    let synth = null;
+
+    function initAudio() {
+      try {
+        if (!synth && typeof Tone !== 'undefined') {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.15, sustain: 0.08, release: 0.25 }
+          }).toDestination();
+          synth.volume.value = -8;
+        }
+        if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+          Tone.start();
+        }
+      } catch (e) {
+        // Ignore audio errors on restricted environments
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!synth) return;
+        const now = Tone.now();
+        if (type === 'correct') {
+          synth.triggerAttackRelease(['C5', 'E5'], '16n', now);
+          synth.triggerAttackRelease(['G5'], '8n', now + 0.09);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease(['E3', 'Eb3'], '8n', now);
+        } else if (type === 'click') {
+          synth.triggerAttackRelease(['A4'], '32n', now);
+        } else if (type === 'win') {
+          synth.triggerAttackRelease(['C5'], '8n', now);
+          synth.triggerAttackRelease(['E5'], '8n', now + 0.11);
+          synth.triggerAttackRelease(['G5'], '8n', now + 0.22);
+          synth.triggerAttackRelease(['C6'], '4n', now + 0.34);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playSound('click');
+    }
+
+    /* =========================================================================
+       2. CONFETTI EFFECT (Responsive Canvas)
+       ========================================================================= */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+
+    function launchConfetti() {
+      resizeConfetti();
+      const colors = ['#e5a93c', '#c83e37', '#2c8c6c', '#3b82f6', '#f472b6', '#fbbf24'];
+      confettiParticles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * 140,
+        w: 7 + Math.random() * 6,
+        h: 10 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      function tick() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let active = false;
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y < confettiCanvas.height + 20) active = true;
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+        if (active) {
+          confettiAnimId = requestAnimationFrame(tick);
+        } else {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+      tick();
+    }
+
+    /* =========================================================================
+       3. INLINE SVG ILLUSTRATIONS (Instruments & Cultural Badges)
+       ========================================================================= */
+    const SVGS = {
+      pipa: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">
+        <rect x="46" y="10" width="8" height="36" rx="3" fill="#5c3a21"/>
+        <circle cx="42" cy="18" r="3" fill="#2b241d"/><circle cx="58" cy="18" r="3" fill="#2b241d"/>
+        <circle cx="42" cy="26" r="3" fill="#2b241d"/><circle cx="58" cy="26" r="3" fill="#2b241d"/>
+        <path d="M50 40 C68 42 74 68 68 82 C62 92 38 92 32 82 C26 68 32 42 50 40 Z" fill="#e6b87d" stroke="#5c3a21" stroke-width="3"/>
+        <line x1="47" y1="16" x2="46" y2="82" stroke="#fff7e6" stroke-width="1.2"/>
+        <line x1="49" y1="16" x2="49" y2="82" stroke="#fff7e6" stroke-width="1.2"/>
+        <line x1="51" y1="16" x2="51" y2="82" stroke="#fff7e6" stroke-width="1.2"/>
+        <line x1="53" y1="16" x2="54" y2="82" stroke="#fff7e6" stroke-width="1.2"/>
+        <rect x="42" y="79" width="16" height="4" rx="1.5" fill="#5c3a21"/>
+      </svg>`,
+      erhu: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">
+        <rect x="47" y="10" width="6" height="66" rx="2" fill="#6b3e26"/>
+        <line x1="47" y1="18" x2="36" y2="16" stroke="#3b2314" stroke-width="4" stroke-linecap="round"/>
+        <line x1="47" y1="26" x2="36" y2="24" stroke="#3b2314" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="38,72 62,72 66,84 58,92 42,92 34,84" fill="#c77d48" stroke="#4a2810" stroke-width="2.5"/>
+        <line x1="49" y1="18" x2="49" y2="82" stroke="#f5e6d3" stroke-width="1.3"/>
+        <line x1="51" y1="26" x2="51" y2="82" stroke="#f5e6d3" stroke-width="1.3"/>
+        <path d="M18 66 Q50 56 84 62" fill="none" stroke="#8c5832" stroke-width="3" stroke-linecap="round"/>
+        <line x1="18" y1="66" x2="84" y2="62" stroke="#fff" stroke-width="1.4"/>
+      </svg>`,
+      drum: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">
+        <line x1="30" y1="68" x2="22" y2="92" stroke="#7c2d12" stroke-width="4" stroke-linecap="round"/>
+        <line x1="70" y1="68" x2="78" y2="92" stroke="#7c2d12" stroke-width="4" stroke-linecap="round"/>
+        <line x1="25" y1="84" x2="75" y2="84" stroke="#7c2d12" stroke-width="3"/>
+        <path d="M28 24 C18 40 18 58 28 72 L72 72 C82 58 82 40 72 24 Z" fill="#c83e37" stroke="#7c1d18" stroke-width="2.5"/>
+        <ellipse cx="50" cy="24" rx="22" ry="8" fill="#f5e6c8" stroke="#7c1d18" stroke-width="2.5"/>
+        <circle cx="34" cy="31" r="2" fill="#fbbf24"/><circle cx="44" cy="33" r="2" fill="#fbbf24"/>
+        <circle cx="56" cy="33" r="2" fill="#fbbf24"/><circle cx="66" cy="31" r="2" fill="#fbbf24"/>
+        <line x1="55" y1="12" x2="82" y2="26" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="55" cy="12" r="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+      </svg>`,
+      dizi: `<svg viewBox="0 0 100 100" class="w-20 h-20 mx-auto">
+        <g transform="rotate(-14 50 50)">
+          <rect x="8" y="44" width="84" height="11" rx="4" fill="#c9934c" stroke="#6b4416" stroke-width="2.5"/>
+          <circle cx="22" cy="49.5" r="2.3" fill="#2b241d"/>
+          <circle cx="38" cy="49.5" r="2.2" fill="#2b241d"/>
+          <circle cx="48" cy="49.5" r="2.2" fill="#2b241d"/>
+          <circle cx="56" cy="49.5" r="2.2" fill="#2b241d"/>
+          <circle cx="64" cy="49.5" r="2.2" fill="#2b241d"/>
+          <circle cx="72" cy="49.5" r="2.2" fill="#2b241d"/>
+          <path d="M84 55 Q86 70 80 80 M84 55 Q90 68 88 80" stroke="#dc2626" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="84" cy="57" r="3" fill="#dc2626"/>
+        </g>
+      </svg>`
+    };
+
+    /* =========================================================================
+       4. GAME METADATA & STUDY NOTES (Strictly aligned with Revision Notes)
+       ========================================================================= */
+    const GAMES = [
+      {
+        id: 1,
+        part: 'Notes Part 1',
+        title: '24 Solar Terms Sorter',
+        subtitle: 'Sort solar terms into seasons, temperature, farming & festivals!',
+        icon: '🌾',
+        color: 'from-emerald-500 to-teal-600',
+        bgLight: 'bg-emerald-50 border-emerald-200',
+        badgeColor: 'bg-emerald-100 text-emerald-800'
+      },
+      {
+        id: 2,
+        part: 'Notes Part 2',
+        title: 'Costume Time Machine',
+        subtitle: 'Match Tang, Qing & Republican costumes + modern occasions!',
+        icon: '👘',
+        color: 'from-rose-500 to-red-600',
+        bgLight: 'bg-rose-50 border-rose-200',
+        badgeColor: 'bg-rose-100 text-rose-800'
+      },
+      {
+        id: 3,
+        part: 'Notes Part 3',
+        title: 'Chinese Banquet Manners',
+        subtitle: 'Judge table manners & master Chinese eating habits!',
+        icon: '🥢',
+        color: 'from-amber-500 to-orange-600',
+        bgLight: 'bg-amber-50 border-amber-200',
+        badgeColor: 'bg-amber-100 text-amber-800'
+      },
+      {
+        id: 4,
+        part: 'Notes Part 4',
+        title: 'Heritage Architect',
+        subtitle: 'Explore Tai Fu Tai Mansion & unique houses across China!',
+        icon: '🏯',
+        color: 'from-indigo-500 to-blue-600',
+        bgLight: 'bg-indigo-50 border-indigo-200',
+        badgeColor: 'bg-indigo-100 text-indigo-800'
+      },
+      {
+        id: 5,
+        part: 'Notes Part 5',
+        title: 'Chinese Arts Studio',
+        subtitle: 'Calligraphy, paintings, folk dances & traditional instruments!',
+        icon: '🎨',
+        color: 'from-purple-500 to-fuchsia-600',
+        bgLight: 'bg-purple-50 border-purple-200',
+        badgeColor: 'bg-purple-100 text-purple-800'
+      },
+      {
+        id: 6,
+        part: 'Notes Part 6–7',
+        title: 'Literature & Culture Fair',
+        subtitle: 'Tang Poems, 4 Great Novels & promoting Chinese culture!',
+        icon: '📜',
+        color: 'from-yellow-500 to-amber-600',
+        bgLight: 'bg-yellow-50 border-yellow-200',
+        badgeColor: 'bg-yellow-100 text-yellow-800'
+      }
+    ];
+
+    const STUDY_NOTES = [
+      {
+        label: 'Part 1',
+        title: '1. The 24 Solar Terms (pp.52–53)',
+        html: `
+          <p>The <strong>24 Solar Terms</strong> is an ancient calendar from China divided into <strong>four seasons</strong>: Spring, Summer, Autumn, and Winter.</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>Change in season:</strong> Spring Commences, Summer Commences, Autumn Commences, Winter Commences.</li>
+            <li><strong>Change in temperature:</strong> Moderate Heat, Great Heat, End of Heat, Cold Dew, Light Snow, Heavy Snow, Moderate Cold, Severe Cold.</li>
+            <li><strong>Farming activity:</strong> Corn Rain, Corn Forms, Corn on Ear, Autumn Equinox.</li>
+            <li><strong>Traditional festival:</strong> Bright and Clear (Qingming — people sweep the tombs), Winter Solstice (people have reunion dinners).</li>
+          </ul>`
+      },
+      {
+        label: 'Part 2',
+        title: '2. Traditional Chinese Costumes (p.54)',
+        html: `
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>Tang dynasty:</strong> Women wore <em>low-cut and wide-sleeved gowns with shawls</em>. Men wore <em>round-necked and narrow-sleeved robes</em> and commonly wore <em>scented sachets</em>.</li>
+            <li><strong>Qing dynasty:</strong> Women mainly wore <em>robes with wide sleeves</em>. Men wore <em>robes, mandarin jackets and vests</em>.</li>
+            <li><strong>Republican period:</strong> Women wore <em>qipaos with stand-up collars and vents</em>. Men wore <em>Zhongshan suits with stand-up collars and four pockets, and trousers</em>.</li>
+          </ul>
+          <p class="mt-2"><strong>When do people wear them nowadays?</strong> Chinese New Year, Weddings, Banquets, International conferences.</p>`
+      },
+      {
+        label: 'Part 3',
+        title: '3. Chinese Eating Habits & Table Manners (p.55)',
+        html: `
+          <p><strong>Eating habits:</strong></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>We <strong>share our food</strong> (sitting in a circle).</li>
+            <li>We eat with <strong>chopsticks and spoons</strong>.</li>
+            <li>We mainly eat <strong>rice</strong> and drink <strong>tea</strong>.</li>
+            <li>Common ingredients: <strong>meat and vegetables</strong>. Cooking methods: <strong>steaming, stir-frying and boiling</strong>.</li>
+          </ul>
+          <p class="mt-2"><strong>Table manners:</strong></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Wait for everyone to be seated before you start eating.</li>
+            <li>Let the elders begin the meal first.</li>
+            <li>Do not hit the bowls or plates with your chopsticks.</li>
+            <li>Do not dig for food (do not pick through dishes).</li>
+            <li>Do not leave the seat without asking.</li>
+            <li>Do not talk with food in your mouth.</li>
+          </ul>`
+      },
+      {
+        label: 'Part 4',
+        title: '4. Traditional Chinese Buildings (pp.56–57)',
+        html: `
+          <p><strong>Tai Fu Tai Mansion:</strong></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Big house</strong> (family members live together) → <em>Value the family</em>.</li>
+            <li><strong>Clay figures on the roof</strong> (characters in Chinese folktales) → <em>Showcase traditional Chinese folktales</em>.</li>
+            <li><strong>Bat patterns ('luck') & Chinese words ('longevity')</strong> → <em>Carry the message of good luck</em>.</li>
+            <li><strong>Higher base of the main hall</strong> → <em>Show that the owner has a high social status</em>.</li>
+          </ul>
+          <p class="mt-2"><strong>Why does HK preserve them?</strong> They reflect traditional Chinese culture and are of high value.</p>
+          <p class="mt-2"><strong>Unique Houses Across China:</strong></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Mongolian yurts (Inner Mongolia):</strong> Easy to dismantle & assemble → nomadic lifestyle, facilitates migration.</li>
+            <li><strong>Old Town of Lijiang (Yunnan):</strong> Built along mountains & rivers → beautiful scenery, suitable for building towns.</li>
+            <li><strong>Stilted houses (Hunan):</strong> Stilts elevate house above ground → river banks with changing water levels; prevents flooding.</li>
+            <li><strong>Tulou (Fujian):</strong> Large and sturdy → villagers live together to fight back thieves.</li>
+          </ul>`
+      },
+      {
+        label: 'Part 5',
+        title: '5. Traditional Chinese Arts (pp.58–59)',
+        html: `
+          <p><strong>Calligraphy:</strong></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Wang Xizhi 'Preface of the Orchid Pavilion' (Shenlong version):</strong> Vibrant and smooth brushstrokes; characters in diverse styles.</li>
+            <li><strong>Yan Zhenqing 'Yan Qinli Stele':</strong> Flat and straight brushstrokes; square-shaped characters.</li>
+          </ul>
+          <p class="mt-2"><strong>Paintings:</strong> Themes are usually <em>landscape, figure, and bird-and-flower</em>. Colours: <em>black and white</em> or <em>colourful</em>.</p>
+          <p class="mt-2"><strong>Folk Dances:</strong></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Tea-picking Dance (Han):</strong> Imitate tea-picking; Han costumes + baskets.</li>
+            <li><strong>Horse-riding Dance (Mongolian):</strong> Imitate horse-riding; Mongolian costumes.</li>
+            <li><strong>Rice-pounding Dance (Li):</strong> Imitate rice-pounding; Li costumes + sieve with grains.</li>
+            <li><strong>Peacock Dance (Dai):</strong> Imitate peacock movements; dress with peacock feather patterns.</li>
+          </ul>
+          <p class="mt-2"><strong>Traditional Instruments:</strong> Pipa (Plucked strings), Erhu (Bowed strings), Chinese drum (Percussion), Dizi (Winds).</p>`
+      },
+      {
+        label: 'Part 6–7',
+        title: '6 & 7. Literature & Promoting Chinese Culture (pp.60–62)',
+        html: `
+          <p><strong>Famous Literary Works:</strong></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Tang Poems:</strong> e.g. <em>The Peasants</em> (<em>Sympathy for the Peasants (II)</em> by Li Shen — shows diligence / hard work).</li>
+            <li><strong>Four Great Classical Novels:</strong> <em>Romance of the Three Kingdoms</em>, <em>Dream of the Red Chamber</em>, <em>Journey to the West</em>, <em>Water Margin</em>.</li>
+          </ul>
+          <p class="mt-2"><strong>Activities to promote Chinese culture:</strong> Chinese orchestra performance, Lion dance, Chinese poem recitation.</p>
+          <p class="mt-2"><strong>Other kinds of traditional Chinese culture:</strong> Martial arts, Chinese calligraphy, Chinese tea ceremony, Cantonese opera.</p>`
+      }
+    ];
+
+    /* =========================================================================
+       5. QUESTION GENERATORS FOR ALL 6 GAMES
+       ========================================================================= */
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildQuestionsForGame(gameId) {
+      // ---------------- GAME 1: PART 1 (24 SOLAR TERMS) ----------------
+      if (gameId === 1) {
+        const categories = [
+          { label: 'Change in season', icon: '🌸' },
+          { label: 'Change in temperature', icon: '🌡️' },
+          { label: 'Farming activity', icon: '🌾' },
+          { label: 'Traditional festival', icon: '🏮' }
+        ];
+
+        const solarPool = shuffle([
+          { term: 'Spring Commences', cat: 'Change in season', hint: 'Marks the start of Spring!' },
+          { term: 'Summer Commences', cat: 'Change in season', hint: 'Marks the start of Summer!' },
+          { term: 'Autumn Commences', cat: 'Change in season', hint: 'Marks the start of Autumn!' },
+          { term: 'Winter Commences', cat: 'Change in season', hint: 'Marks the start of Winter!' },
+          { term: 'Moderate Heat', cat: 'Change in temperature', hint: 'Tells us the weather is getting hot.' },
+          { term: 'Great Heat', cat: 'Change in temperature', hint: 'Reflects the hottest time of summer.' },
+          { term: 'End of Heat', cat: 'Change in temperature', hint: 'Reflects the end of summer heat.' },
+          { term: 'Cold Dew', cat: 'Change in temperature', hint: 'Reflects cooler autumn temperatures.' },
+          { term: 'Light Snow', cat: 'Change in temperature', hint: 'Reflects cold, snowy weather.' },
+          { term: 'Heavy Snow', cat: 'Change in temperature', hint: 'Reflects very cold winter weather.' },
+          { term: 'Moderate Cold', cat: 'Change in temperature', hint: 'Reflects cold temperatures in January.' },
+          { term: 'Severe Cold', cat: 'Change in temperature', hint: 'Reflects the coldest time of winter.' },
+          { term: 'Corn Rain', cat: 'Farming activity', hint: 'Rain helps grain crops grow in spring.' },
+          { term: 'Corn Forms', cat: 'Farming activity', hint: 'Crops start filling out in summer.' },
+          { term: 'Corn on Ear', cat: 'Farming activity', hint: 'A busy farming period for grain crops.' },
+          { term: 'Autumn Equinox', cat: 'Farming activity', hint: 'Included under farming activity in the notes.' },
+          { term: 'Bright and Clear', cat: 'Traditional festival', hint: 'Qingming Festival — people sweep the tombs.' },
+          { term: 'Winter Solstice', cat: 'Traditional festival', hint: 'A festival when families have reunion dinners.' }
+        ]);
+
+        // Ensure balanced representation across all 4 categories (10 sorting cards + 2 bonus)
+        const picked = [
+          ...solarPool.filter(x => x.cat === 'Traditional festival').slice(0, 2),
+          ...solarPool.filter(x => x.cat === 'Change in season').slice(0, 2),
+          ...solarPool.filter(x => x.cat === 'Farming activity').slice(0, 3),
+          ...solarPool.filter(x => x.cat === 'Change in temperature').slice(0, 3)
+        ];
+
+        const sortQs = shuffle(picked).map(item => ({
+          type: 'sort',
+          prompt: `Which category does this Solar Term belong to?`,
+          cardTitle: item.term,
+          cardSub: '24 Solar Terms Calendar',
+          options: categories,
+          answer: item.cat,
+          explanation: `"${item.term}" reflects ${item.cat.toLowerCase()}. ${item.hint}`
+        }));
+
+        const bonusQs = [
+          {
+            type: 'mcq',
+            badge: 'Bonus Question',
+            prompt: 'According to the "Table of 24 Solar Terms", what are the four seasons?',
+            options: [
+              'Spring, Summer, Autumn, Winter',
+              'Rainy, Dry, Windy, Snowy',
+              'Morning, Noon, Evening, Night',
+              'Warm, Hot, Cool, Freezing'
+            ],
+            answer: 'Spring, Summer, Autumn, Winter',
+            explanation: 'The 24 Solar Terms is an ancient Chinese calendar divided into Spring, Summer, Autumn, and Winter.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Festival Custom',
+            prompt: 'Which traditional custom is practised during "Bright and Clear" (Qingming) and "Winter Solstice"?',
+            options: [
+              'Sweeping tombs (Bright and Clear) & reunion dinners (Winter Solstice)',
+              'Watching lion dances (Bright and Clear) & eating mooncakes (Winter Solstice)',
+              'Dragon boat racing (Bright and Clear) & hanging lanterns (Winter Solstice)',
+              'Planting corn (Bright and Clear) & making snowmen (Winter Solstice)'
+            ],
+            answer: 'Sweeping tombs (Bright and Clear) & reunion dinners (Winter Solstice)',
+            explanation: 'At Bright and Clear people sweep the tombs, and at Winter Solstice people have reunion dinners.'
+          }
+        ];
+
+        return [...sortQs, ...bonusQs];
+      }
+
+      // ---------------- GAME 2: PART 2 (TRADITIONAL COSTUMES) ----------------
+      if (gameId === 2) {
+        const periods = [
+          { label: 'Tang dynasty', icon: '🏮' },
+          { label: 'Qing dynasty', icon: '👑' },
+          { label: 'Republican period', icon: '🎩' }
+        ];
+
+        const costumeQs = shuffle([
+          {
+            prompt: 'Women usually wore low-cut and wide-sleeved gowns with shawls.',
+            answer: 'Tang dynasty',
+            explanation: 'In the Tang dynasty, women wore low-cut, wide-sleeved gowns with shawls.'
+          },
+          {
+            prompt: 'Men usually wore round-necked and narrow-sleeved robes, and commonly wore scented sachets.',
+            answer: 'Tang dynasty',
+            explanation: 'Round-necked, narrow-sleeved robes and scented sachets were features of Tang dynasty men\'s costumes.'
+          },
+          {
+            prompt: 'Women mainly wore robes with wide sleeves.',
+            answer: 'Qing dynasty',
+            explanation: 'In the Qing dynasty, women mainly wore robes with wide sleeves.'
+          },
+          {
+            prompt: 'Men usually wore robes, mandarin jackets and vests.',
+            answer: 'Qing dynasty',
+            explanation: 'Robes, mandarin jackets and vests were worn by men in the Qing dynasty.'
+          },
+          {
+            prompt: 'Women usually wore qipaos with stand-up collars and vents.',
+            answer: 'Republican period',
+            explanation: 'Qipaos with stand-up collars and vents were worn by women in the Republican period.'
+          },
+          {
+            prompt: 'Men usually wore Zhongshan suits with stand-up collars and four pockets, and trousers.',
+            answer: 'Republican period',
+            explanation: 'Zhongshan suits with stand-up collars, four pockets and trousers were worn by men in the Republican period.'
+          }
+        ]).map(q => ({
+          type: 'sort',
+          prompt: 'Which historical period does this traditional Chinese costume belong to?',
+          cardTitle: q.prompt,
+          cardSub: 'Costume Clue',
+          options: periods,
+          answer: q.answer,
+          explanation: q.explanation
+        }));
+
+        const modernMulti = {
+          type: 'multi',
+          badge: 'Modern Occasions',
+          prompt: 'Tap ALL FOUR occasions when people still wear traditional Chinese costumes nowadays:',
+          items: shuffle([
+            { label: 'Chinese New Year', correct: true, icon: '🧧' },
+            { label: 'Weddings', correct: true, icon: '💒' },
+            { label: 'Banquets', correct: true, icon: '🍽️' },
+            { label: 'International conferences', correct: true, icon: '🌐' },
+            { label: 'Swimming lessons', correct: false, icon: '🏊' },
+            { label: 'PE running class', correct: false, icon: '🏃' }
+          ]),
+          explanation: 'Nowadays, people wear traditional Chinese costumes at Chinese New Year, weddings, banquets, and international conferences.'
+        };
+
+        return [...costumeQs, modernMulti];
+      }
+
+      // ---------------- GAME 3: PART 3 (EATING HABITS & TABLE MANNERS) ----------------
+      if (gameId === 3) {
+        const manners = shuffle([
+          { text: 'Wait for everyone to be seated before you start eating.', good: true, reason: 'Waiting for everyone to be seated shows respect and good Chinese table manners.' },
+          { text: 'Let the elders begin the meal first.', good: true, reason: 'Letting elders begin first shows filial respect.' },
+          { text: 'Hit the bowls or plates with your chopsticks.', good: false, reason: 'We must NOT hit the bowls or plates with our chopsticks.' },
+          { text: 'Dig for food (pick through the dishes) with your chopsticks.', good: false, reason: 'We should NOT dig for food in shared dishes.' },
+          { text: 'Leave the seat without asking anyone.', good: false, reason: 'We should NOT leave the seat without asking.' },
+          { text: 'Talk loudly with food in your mouth.', good: false, reason: 'We must NOT talk with food in our mouth.' }
+        ]).map(m => ({
+          type: 'goodbad',
+          prompt: 'Is this good Chinese table manners or bad manners?',
+          statement: m.text,
+          answer: m.good ? 'Good Manners' : 'Bad Manners',
+          explanation: m.reason
+        }));
+
+        const habitQs = shuffle([
+          {
+            type: 'mcq',
+            badge: 'Eating Habits',
+            prompt: 'How do Chinese families traditionally enjoy their dishes at the table?',
+            options: [
+              'We share our food (sitting in a circle)',
+              'Everyone eats in separate rooms',
+              'Each person only eats from their own lunchbox',
+              'We stand up while eating'
+            ],
+            answer: 'We share our food (sitting in a circle)',
+            explanation: 'Chinese people sit in a circle and share our food together.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Utensils',
+            prompt: 'What utensils do Chinese people traditionally eat with?',
+            options: ['Chopsticks and spoons', 'Forks and knives', 'Hands only', 'Straws and ladles'],
+            answer: 'Chopsticks and spoons',
+            explanation: 'We eat with chopsticks and spoons.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Staple Food & Drink',
+            prompt: 'What do Chinese people mainly eat and drink?',
+            options: ['Rice and tea', 'Bread and coffee', 'Pasta and soda', 'Potatoes and milk'],
+            answer: 'Rice and tea',
+            explanation: 'We mainly eat rice and drink tea.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Ingredients & Cooking',
+            prompt: 'What are common ingredients and cooking methods in Chinese food?',
+            options: [
+              'Meat & vegetables; steaming, stir-frying and boiling',
+              'Cheese & butter; baking and grilling only',
+              'Fruits & nuts; freezing and blending',
+              'Bread & jam; toasting only'
+            ],
+            answer: 'Meat & vegetables; steaming, stir-frying and boiling',
+            explanation: 'Common ingredients include meat and vegetables, and cooking methods include steaming, stir-frying and boiling.'
+          }
+        ]);
+
+        return [...manners, ...habitQs];
+      }
+
+      // ---------------- GAME 4: PART 4 (TRADITIONAL CHINESE BUILDINGS) ----------------
+      if (gameId === 4) {
+        const taiFuTaiQs = shuffle([
+          {
+            type: 'mcq',
+            badge: 'Tai Fu Tai Mansion',
+            prompt: 'Tai Fu Tai Mansion is very big so that members of the same family can live together. What traditional culture does this reflect?',
+            options: ['Value the family', 'Show high social status', 'Carry the message of good luck', 'Showcase traditional folktales'],
+            answer: 'Value the family',
+            explanation: 'Building a big house so family members can live together reflects that Chinese people value the family.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Tai Fu Tai Mansion',
+            prompt: 'The clay figures on the roof of Tai Fu Tai Mansion were made according to characters in Chinese folktales. Why?',
+            options: ['Showcase traditional Chinese folktales', 'Prevent river flooding', 'Fight back thieves', 'Keep the house warm'],
+            answer: 'Showcase traditional Chinese folktales',
+            explanation: 'The vivid clay figures on the roof showcase traditional Chinese folktales.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Tai Fu Tai Mansion',
+            prompt: 'There are bat patterns (meaning "luck") and Chinese words (meaning "longevity") on the windows. What do they reflect?',
+            options: ['Carry the message of good luck', 'Value the family', 'Show high social status', 'Facilitate migration'],
+            answer: 'Carry the message of good luck',
+            explanation: 'Bat patterns and longevity words carry the message of good luck and good wishes.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Tai Fu Tai Mansion',
+            prompt: 'The base of the main hall is higher than the other parts of the house. What does this show?',
+            options: ['Show that the owner has a high social status', 'Prevent thieves from entering', 'Make it easy to dismantle', 'Value the family'],
+            answer: 'Show that the owner has a high social status',
+            explanation: 'A higher base for the main hall shows that the owner has a high social status.'
+          }
+        ]);
+
+        const hkPreserveQ = {
+          type: 'mcq',
+          badge: 'Heritage in Hong Kong',
+          prompt: 'In Hong Kong, why does the government preserve traditional Chinese buildings?',
+          options: [
+            'They reflect traditional Chinese culture and are of high value',
+            'They are cheaper to build than modern apartments',
+            'They are easy to dismantle and move around',
+            'They have the tallest roofs in the city'
+          ],
+          answer: 'They reflect traditional Chinese culture and are of high value',
+          explanation: 'The government preserves them because they reflect traditional Chinese culture and are of high value.'
+        };
+
+        const houseChoices = [
+          { label: 'Mongolian yurts (Inner Mongolia)', icon: '⛺' },
+          { label: 'Old Town of Lijiang (Yunnan)', icon: '🏞️' },
+          { label: 'Stilted houses (Hunan)', icon: '🌊' },
+          { label: 'Tulou (Fujian)', icon: '🏰' }
+        ];
+
+        const regionalQs = shuffle([
+          {
+            cardTitle: 'Easy to dismantle and assemble — suited for a nomadic lifestyle that facilitates migration.',
+            answer: 'Mongolian yurts (Inner Mongolia)',
+            explanation: 'Mongolian yurts in Inner Mongolia are easy to dismantle and assemble for nomadic migration.'
+          },
+          {
+            cardTitle: 'Streets and houses are built along beautiful mountains and rivers — suitable for building towns.',
+            answer: 'Old Town of Lijiang (Yunnan)',
+            explanation: 'The Old Town of Lijiang in Yunnan is built along beautiful mountains and rivers.'
+          },
+          {
+            cardTitle: 'Stilts elevate the house above ground on river banks — prevents houses from being flooded when water levels change.',
+            answer: 'Stilted houses (Hunan)',
+            explanation: 'Stilted houses in Hunan use stilts to prevent flooding from changing river levels.'
+          },
+          {
+            cardTitle: 'Large and sturdy space — villagers live together to fight back thieves.',
+            answer: 'Tulou (Fujian)',
+            explanation: 'Tulou in Fujian are large and sturdy so villagers can live together and fight back thieves.'
+          }
+        ]).map(r => ({
+          type: 'sort',
+          prompt: 'Which unique traditional house in China matches this description?',
+          cardTitle: r.cardTitle,
+          cardSub: 'Adapting to Environment & Living Needs',
+          options: houseChoices,
+          answer: r.answer,
+          explanation: r.explanation
+        }));
+
+        return [...taiFuTaiQs, hkPreserveQ, ...regionalQs];
+      }
+
+      // ---------------- GAME 5: PART 5 (TRADITIONAL CHINESE ARTS) ----------------
+      if (gameId === 5) {
+        const calligraphyPaintingQs = [
+          {
+            type: 'mcq',
+            badge: 'Chinese Calligraphy',
+            prompt: 'Which calligraphy masterpiece has vibrant and smooth brushstrokes with characters in diverse styles?',
+            options: [
+              'Wang Xizhi — "Preface of the Orchid Pavilion" (Shenlong version)',
+              'Yan Zhenqing — "Yan Qinli Stele"',
+              'Li Shen — "The Peasants"',
+              'Tai Fu Tai Roof Inscription'
+            ],
+            answer: 'Wang Xizhi — "Preface of the Orchid Pavilion" (Shenlong version)',
+            explanation: 'Wang Xizhi\'s "Preface of the Orchid Pavilion" has vibrant, smooth brushstrokes and diverse character styles.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Chinese Calligraphy',
+            prompt: 'What are the features of Yan Zhenqing\'s "Yan Qinli Stele"?',
+            options: [
+              'Flat and straight brushstrokes; square-shaped characters',
+              'Vibrant and smooth brushstrokes; diverse styles',
+              'Colourful ink with bird-and-flower drawings',
+              'Curved brushstrokes with round characters'
+            ],
+            answer: 'Flat and straight brushstrokes; square-shaped characters',
+            explanation: 'Yan Zhenqing\'s "Yan Qinli Stele" features flat and straight brushstrokes with square-shaped characters.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Chinese Paintings',
+            prompt: 'What are the three usual themes of traditional Chinese paintings, and what colours are used?',
+            options: [
+              'Landscape, figure, and bird-and-flower; black and white or colourful',
+              'Cars, cities, and space; neon colours only',
+              'Food, costumes, and houses; red and gold only',
+              'Ocean, desert, and snow; blue and white only'
+            ],
+            answer: 'Landscape, figure, and bird-and-flower; black and white or colourful',
+            explanation: 'Chinese paintings are usually about landscape, figure, and bird-and-flower; some are black and white while others are colourful.'
+          }
+        ];
+
+        const danceChoices = [
+          { label: 'Tea-picking Dance (Han)', icon: '🍵' },
+          { label: 'Horse-riding Dance (Mongolian)', icon: '🐎' },
+          { label: 'Rice-pounding Dance (Li)', icon: '🌾' },
+          { label: 'Peacock Dance (Dai)', icon: '🦚' }
+        ];
+
+        const danceQs = shuffle([
+          {
+            cardTitle: 'Imitate tea-picking while wearing traditional Han costumes and carrying baskets.',
+            answer: 'Tea-picking Dance (Han)',
+            explanation: 'The Tea-picking Dance (Han people) imitates tea-picking with baskets.'
+          },
+          {
+            cardTitle: 'Imitate horse-riding while wearing traditional Mongolian costumes.',
+            answer: 'Horse-riding Dance (Mongolian)',
+            explanation: 'The Horse-riding Dance (Mongolian people) imitates horse-riding.'
+          },
+          {
+            cardTitle: 'Imitate rice-pounding while wearing traditional Li costumes and holding a sieve with grains.',
+            answer: 'Rice-pounding Dance (Li)',
+            explanation: 'The Rice-pounding Dance (Li people) uses a sieve with grains.'
+          },
+          {
+            cardTitle: 'Imitate movements of a peacock while wearing a dress with peacock feather patterns.',
+            answer: 'Peacock Dance (Dai)',
+            explanation: 'The Peacock Dance (Dai people) imitates a peacock in a feather-patterned dress.'
+          }
+        ]).map(d => ({
+          type: 'sort',
+          prompt: 'Which Chinese folk dance matches these movements, costumes & props?',
+          cardTitle: d.cardTitle,
+          cardSub: 'Chinese Folk Dance',
+          options: danceChoices,
+          answer: d.answer,
+          explanation: d.explanation
+        }));
+
+        const instrumentFamilies = [
+          { label: 'Plucked strings', icon: '🪕' },
+          { label: 'Bowed strings', icon: '🎻' },
+          { label: 'Percussion', icon: '🥁' },
+          { label: 'Winds', icon: '🪈' }
+        ];
+
+        const instrumentQs = shuffle([
+          { name: 'Pipa', svgKey: 'pipa', family: 'Plucked strings' },
+          { name: 'Erhu', svgKey: 'erhu', family: 'Bowed strings' },
+          { name: 'Chinese drum', svgKey: 'drum', family: 'Percussion' },
+          { name: 'Dizi', svgKey: 'dizi', family: 'Winds' }
+        ]).map(inst => ({
+          type: 'instrument',
+          prompt: `Which instrument family does the "${inst.name}" belong to?`,
+          name: inst.name,
+          svg: SVGS[inst.svgKey],
+          options: instrumentFamilies,
+          answer: inst.family,
+          explanation: `The ${inst.name} belongs to the ${inst.family} family.`
+        }));
+
+        return [...calligraphyPaintingQs, ...danceQs, ...instrumentQs];
+      }
+
+      // ---------------- GAME 6: PART 6–7 (LITERATURE & PROMOTING CULTURE) ----------------
+      if (gameId === 6) {
+        return [
+          {
+            type: 'mcq',
+            badge: 'Part 6 · Tang Poems',
+            prompt: 'Which famous Tang Poem is given as an example in our revision notes?',
+            options: ['The Peasants (Sympathy for the Peasants)', 'The Three Kingdoms', 'The Orchid Pavilion', 'Water Margin'],
+            answer: 'The Peasants (Sympathy for the Peasants)',
+            explanation: '"The Peasants" (Sympathy for the Peasants by Li Shen) is a famous Tang Poem.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Part 6 · Tang Poems',
+            prompt: '"At noon they weed with hoes; Their sweat drips on the soil. Each bowl of rice, who knows? Is the fruit of hard toil." What virtue is shown?',
+            options: ['Diligence (hard work)', 'Laziness', 'Greed', 'Impatience'],
+            answer: 'Diligence (hard work)',
+            explanation: 'The poem highlights the farmers\' diligence and reminds us to treasure every grain of rice.'
+          },
+          {
+            type: 'multi',
+            badge: 'Part 6 · Four Great Classical Novels',
+            prompt: 'Tap ALL FOUR of China\'s Four Great Classical Novels:',
+            items: shuffle([
+              { label: 'Romance of the Three Kingdoms', correct: true, icon: '⚔️' },
+              { label: 'Dream of the Red Chamber', correct: true, icon: '🏮' },
+              { label: 'Journey to the West', correct: true, icon: '🐵' },
+              { label: 'Water Margin', correct: true, icon: '🐯' },
+              { label: 'Preface of the Orchid Pavilion', correct: false, icon: '🖌️' },
+              { label: 'The Peasants', correct: false, icon: '🌾' }
+            ]),
+            explanation: 'The Four Great Classical Novels are Romance of the Three Kingdoms, Dream of the Red Chamber, Journey to the West, and Water Margin.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Part 6 · Novel Scene',
+            prompt: 'Which of the Four Great Classical Novels tells the adventure of the Monkey King and his companions travelling west?',
+            options: ['Journey to the West', 'Water Margin', 'Romance of the Three Kingdoms', 'Dream of the Red Chamber'],
+            answer: 'Journey to the West',
+            explanation: 'Journey to the West features the Monkey King, Monk Tang, Pigsy, and Sandy.'
+          },
+          {
+            type: 'multi',
+            badge: 'Part 7 · Cultural Activities',
+            prompt: 'Tap ALL THREE activities mentioned in the notes that we can participate in or appreciate to promote traditional Chinese culture:',
+            items: shuffle([
+              { label: 'Chinese orchestra performance', correct: true, icon: '🎵' },
+              { label: 'Lion dance', correct: true, icon: '🦁' },
+              { label: 'Chinese poem recitation', correct: true, icon: '📜' },
+              { label: 'Video game racing', correct: false, icon: '🎮' },
+              { label: 'Skateboarding contest', correct: false, icon: '🛹' }
+            ]),
+            explanation: 'We can join or appreciate Chinese orchestra performances, lion dance, and Chinese poem recitation.'
+          },
+          {
+            type: 'multi',
+            badge: 'Part 7 · Other Kinds of Culture',
+            prompt: 'Tap ALL FOUR other kinds of traditional Chinese culture listed in Part 7 of your notes:',
+            items: shuffle([
+              { label: 'Martial arts', correct: true, icon: '🥋' },
+              { label: 'Chinese calligraphy', correct: true, icon: '🖌️' },
+              { label: 'Chinese tea ceremony', correct: true, icon: '🍵' },
+              { label: 'Cantonese opera', correct: true, icon: '🎭' },
+              { label: 'Western ballet', correct: false, icon: '🩰' },
+              { label: 'Ice hockey', correct: false, icon: '🏒' }
+            ]),
+            explanation: 'Other kinds of traditional Chinese culture include martial arts, Chinese calligraphy, Chinese tea ceremony, and Cantonese opera.'
+          },
+          {
+            type: 'mcq',
+            badge: 'Part 7 · Our Responsibility',
+            prompt: 'What attitude should we have towards traditional Chinese culture?',
+            options: [
+              'We should protect and promote traditional Chinese culture',
+              'We should forget about ancient traditions',
+              'Only adults need to learn about Chinese culture',
+              'We should only keep modern habits'
+            ],
+            answer: 'We should protect and promote traditional Chinese culture',
+            explanation: 'As stated in our notes: We should protect and promote traditional Chinese culture!'
+          }
+        ];
+      }
+      return [];
+    }
+
+    /* =========================================================================
+       6. APP STATE & PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = 'p4a_humanities_ch6_progress_v1';
+    let progress = {}; // { [gameId]: { stars: number, bestScore: number, total: number } }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        progress = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        progress = {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {}
+    }
+
+    // Active Game Session State
+    let currentGameId = null;
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let mistakes = [];
+    let multiSelection = new Set();
+
+    /* =========================================================================
+       7. HUB RENDERING & NAVIGATION
+       ========================================================================= */
+    function renderHub() {
+      const grid = document.getElementById('game-grid');
+      grid.innerHTML = '';
+
+      let totalStars = 0;
+      GAMES.forEach(g => {
+        const p = progress[g.id] || { stars: 0, bestScore: 0, total: 0 };
+        totalStars += p.stars;
+
+        const starsHtml = [1, 2, 3].map(n =>
+          `<span class="${n <= p.stars ? 'opacity-100' : 'opacity-25 grayscale'}">⭐</span>`
+        ).join('');
+
+        const card = document.createElement('div');
+        card.className = `hub-card bg-white rounded-3xl p-5 border-2 border-stone-200/90 shadow-sm flex flex-col justify-between cursor-pointer`;
+        card.onclick = () => startGame(g.id);
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${g.color} text-white flex items-center justify-center text-3xl shadow-md">
+                ${g.icon}
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${g.badgeColor}">
+                Game ${g.id} · ${g.part}
+              </span>
+            </div>
+            <h3 class="text-xl font-bold text-stone-800 mb-1">${g.title}</h3>
+            <p class="text-sm text-stone-600 mb-4 leading-snug">${g.subtitle}</p>
+          </div>
+          <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
+            <div class="text-lg tracking-wide">${starsHtml}</div>
+            <span class="game-btn bg-stone-800 text-white text-xs font-bold px-4 py-2 rounded-xl">
+              ${p.stars > 0 ? 'Play Again' : 'Start →'}
+            </span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('header-stars').textContent = `${totalStars} / 18`;
+      document.getElementById('hub-stars-text').textContent = `${totalStars} / 18 Stars`;
+      document.getElementById('hub-progress-bar').style.width = `${Math.round((totalStars / 18) * 100)}%`;
+    }
+
+    function showScreen(screenId) {
+      ['hub-screen', 'game-screen', 'result-screen'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== screenId);
+      });
+      document.getElementById('home-btn').classList.toggle('hidden', screenId === 'hub-screen');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      playSound('click');
+      renderHub();
+      showScreen('hub-screen');
+    }
+
+    /* =========================================================================
+       8. GAMEPLAY ENGINE
+       ========================================================================= */
+    function startGame(gameId) {
+      playSound('click');
+      currentGameId = gameId;
+      questions = buildQuestionsForGame(gameId);
+      currentIndex = 0;
+      score = 0;
+      mistakes = [];
+
+      const meta = GAMES.find(g => g.id === gameId);
+      document.getElementById('stage-icon').textContent = meta.icon;
+      document.getElementById('stage-part-label').textContent = `Game ${meta.id} · ${meta.part}`;
+      document.getElementById('stage-title').textContent = meta.title;
+
+      showScreen('game-screen');
+      renderQuestion();
+    }
+
+    function replayCurrentGame() {
+      if (currentGameId) startGame(currentGameId);
+    }
+
+    function playNextGame() {
+      const nextId = currentGameId < 6 ? currentGameId + 1 : 1;
+      startGame(nextId);
+    }
+
+    function renderQuestion() {
+      answered = false;
+      multiSelection.clear();
+
+      const q = questions[currentIndex];
+      const total = questions.length;
+
+      // Update status bar
+      document.getElementById('stage-progress-text').textContent = `${currentIndex + 1} / ${total}`;
+      document.getElementById('stage-score-text').textContent = `${score}`;
+      document.getElementById('stage-progress-bar').style.width = `${Math.round((currentIndex / total) * 100)}%`;
+
+      // Hide feedback banner
+      const fb = document.getElementById('feedback-banner');
+      fb.classList.add('hidden');
+
+      const body = document.getElementById('game-body');
+      body.className = 'bg-white rounded-3xl p-5 sm:p-8 shadow-md border-2 border-stone-200/90 min-h-[380px] flex flex-col justify-between animate-pop';
+
+      // --- TYPE 1: SORTING / CATEGORY BUCKETS ---
+      if (q.type === 'sort') {
+        const cols = q.options.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2';
+        body.innerHTML = `
+          <div>
+            <p class="text-sm font-bold text-amber-700 uppercase tracking-wide mb-2">${q.prompt}</p>
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-6 text-center mb-6 shadow-inner">
+              <p class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1">${q.cardSub}</p>
+              <h3 class="text-xl sm:text-2xl font-bold text-stone-800 leading-snug">${q.cardTitle}</h3>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 ${cols} gap-3">
+            ${q.options.map((opt, idx) => `
+              <button data-opt="${encodeURIComponent(opt.label)}" onclick="handleChoice(this, '${encodeURIComponent(opt.label)}')"
+                class="option-btn game-btn bg-stone-50 hover:bg-amber-50 border-2 border-stone-200 hover:border-amber-400 rounded-2xl p-4 text-left flex items-center gap-3 font-bold text-stone-800">
+                <span class="text-2xl shrink-0">${opt.icon}</span>
+                <span class="text-sm sm:text-base leading-tight">${opt.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // --- TYPE 2: INSTRUMENT VISUAL MATCH ---
+      else if (q.type === 'instrument') {
+        body.innerHTML = `
+          <div>
+            <span class="inline-block bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full mb-2">Traditional Chinese Instruments</span>
+            <p class="text-lg font-bold text-stone-800 mb-4">${q.prompt}</p>
+            <div class="bg-purple-50/70 border-2 border-purple-200 rounded-2xl p-5 text-center mb-6 flex flex-col items-center">
+              ${q.svg}
+              <h3 class="text-2xl font-bold text-purple-950 mt-2">${q.name}</h3>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${q.options.map(opt => `
+              <button data-opt="${encodeURIComponent(opt.label)}" onclick="handleChoice(this, '${encodeURIComponent(opt.label)}')"
+                class="option-btn game-btn bg-stone-50 hover:bg-purple-50 border-2 border-stone-200 hover:border-purple-400 rounded-2xl p-4 text-left flex items-center gap-3 font-bold text-stone-800">
+                <span class="text-2xl">${opt.icon}</span>
+                <span>${opt.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // --- TYPE 3: GOOD VS BAD TABLE MANNERS ---
+      else if (q.type === 'goodbad') {
+        body.innerHTML = `
+          <div>
+            <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-2">🍽️ Chinese Table Manners Check</span>
+            <p class="text-sm font-semibold text-stone-500 mb-3">${q.prompt}</p>
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 text-center mb-6">
+              <div class="text-4xl mb-2">🥢</div>
+              <h3 class="text-xl sm:text-2xl font-bold text-stone-800 leading-snug">"${q.statement}"</h3>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button data-opt="${encodeURIComponent('Good Manners')}" onclick="handleChoice(this, '${encodeURIComponent('Good Manners')}')"
+              class="option-btn game-btn bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-2xl p-5 flex items-center justify-center gap-3 text-lg font-bold text-emerald-800">
+              <span class="text-2xl">✅</span> Good Manners!
+            </button>
+            <button data-opt="${encodeURIComponent('Bad Manners')}" onclick="handleChoice(this, '${encodeURIComponent('Bad Manners')}')"
+              class="option-btn game-btn bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 rounded-2xl p-5 flex items-center justify-center gap-3 text-lg font-bold text-rose-800">
+              <span class="text-2xl">❌</span> Bad Manners!
+            </button>
+          </div>
+        `;
+      }
+
+      // --- TYPE 4: MULTIPLE CHOICE (MCQ) ---
+      else if (q.type === 'mcq') {
+        const shuffledOpts = shuffle(q.options);
+        body.innerHTML = `
+          <div>
+            <span class="inline-block bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full mb-3">${q.badge || 'Quick Question'}</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-stone-800 mb-6 leading-snug">${q.prompt}</h3>
+          </div>
+          <div class="grid grid-cols-1 gap-3">
+            ${shuffledOpts.map((opt, idx) => `
+              <button data-opt="${encodeURIComponent(opt)}" onclick="handleChoice(this, '${encodeURIComponent(opt)}')"
+                class="option-btn game-btn bg-stone-50 hover:bg-amber-50 border-2 border-stone-200 hover:border-amber-400 rounded-2xl p-4 text-left flex items-center gap-3 font-semibold text-stone-800">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 font-display font-bold flex items-center justify-center shrink-0">
+                  ${String.fromCharCode(65 + idx)}
+                </span>
+                <span class="text-sm sm:text-base">${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // --- TYPE 5: MULTI-SELECT COLLECTOR ---
+      else if (q.type === 'multi') {
+        const targetCount = q.items.filter(i => i.correct).length;
+        body.innerHTML = `
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">${q.badge}</span>
+              <span id="multi-counter" class="text-xs font-bold text-stone-500">Selected: 0 / ${targetCount}</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-stone-800 mb-5 leading-snug">${q.prompt}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+              ${q.items.map(item => `
+                <button data-label="${encodeURIComponent(item.label)}" onclick="toggleMultiItem(this, '${encodeURIComponent(item.label)}', ${targetCount})"
+                  class="multi-btn game-btn bg-stone-50 hover:bg-amber-50 border-2 border-stone-200 rounded-2xl p-4 text-left flex items-center gap-3 font-bold text-stone-800">
+                  <span class="text-2xl shrink-0">${item.icon}</span>
+                  <span class="text-sm sm:text-base flex-1">${item.label}</span>
+                  <span class="check-dot w-6 h-6 rounded-full border-2 border-stone-300 flex items-center justify-center text-xs"></span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <button id="submit-multi-btn" onclick="submitMulti()" class="game-btn w-full bg-amber-500 hover:bg-amber-400 text-white font-bold py-3.5 rounded-2xl text-base">
+            Check My Answers ✓
+          </button>
+        `;
+      }
+    }
+
+    function handleChoice(btnEl, encodedVal) {
+      if (answered) return;
+      answered = true;
+
+      const selected = decodeURIComponent(encodedVal);
+      const q = questions[currentIndex];
+      const isCorrect = selected === q.answer;
+
+      // Style all buttons
+      document.querySelectorAll('.option-btn').forEach(b => {
+        b.disabled = true;
+        const val = decodeURIComponent(b.dataset.opt);
+        if (val === q.answer) {
+          b.classList.remove('bg-stone-50', 'bg-emerald-50', 'bg-rose-50', 'border-stone-200');
+          b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+        } else if (b === btnEl && !isCorrect) {
+          b.classList.remove('bg-stone-50', 'border-stone-200');
+          b.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+        } else {
+          b.classList.add('opacity-55');
+        }
+      });
+
+      recordResult(isCorrect, q.cardTitle || q.statement || q.name || q.prompt, q.answer, q.explanation);
+    }
+
+    function toggleMultiItem(btnEl, encodedLabel, targetCount) {
+      if (answered) return;
+      playSound('click');
+      const label = decodeURIComponent(encodedLabel);
+      const dot = btnEl.querySelector('.check-dot');
+
+      if (multiSelection.has(label)) {
+        multiSelection.delete(label);
+        btnEl.classList.remove('bg-amber-100', 'border-amber-500');
+        btnEl.classList.add('bg-stone-50', 'border-stone-200');
+        dot.textContent = '';
+        dot.classList.remove('bg-amber-500', 'border-amber-500', 'text-white');
+      } else {
+        multiSelection.add(label);
+        btnEl.classList.remove('bg-stone-50', 'border-stone-200');
+        btnEl.classList.add('bg-amber-100', 'border-amber-500');
+        dot.textContent = '✓';
+        dot.classList.add('bg-amber-500', 'border-amber-500', 'text-white');
+      }
+
+      const counter = document.getElementById('multi-counter');
+      if (counter) counter.textContent = `Selected: ${multiSelection.size} / ${targetCount}`;
+    }
+
+    function submitMulti() {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentIndex];
+      const correctLabels = q.items.filter(i => i.correct).map(i => i.label);
+      const isCorrect =
+        multiSelection.size === correctLabels.length &&
+        correctLabels.every(l => multiSelection.has(l));
+
+      document.getElementById('submit-multi-btn').disabled = true;
+      document.getElementById('submit-multi-btn').classList.add('opacity-50');
+
+      document.querySelectorAll('.multi-btn').forEach(b => {
+        b.disabled = true;
+        const label = decodeURIComponent(b.dataset.label);
+        const shouldBePicked = correctLabels.includes(label);
+        const wasPicked = multiSelection.has(label);
+
+        b.classList.remove('bg-amber-100', 'border-amber-500', 'bg-stone-50', 'border-stone-200');
+        if (shouldBePicked) {
+          b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+        } else if (wasPicked && !shouldBePicked) {
+          b.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'animate-shake');
+        } else {
+          b.classList.add('bg-stone-50', 'border-stone-200', 'opacity-50');
+        }
+      });
+
+      recordResult(isCorrect, q.prompt, correctLabels.join(', '), q.explanation);
+    }
+
+    function recordResult(isCorrect, questionSummary, correctAnswer, explanation) {
+      if (isCorrect) {
+        score++;
+        playSound('correct');
+      } else {
+        playSound('wrong');
+        mistakes.push({ q: questionSummary, ans: correctAnswer });
+      }
+
+      document.getElementById('stage-score-text').textContent = `${score}`;
+
+      const fb = document.getElementById('feedback-banner');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+      if (isCorrect) {
+        fb.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+        document.getElementById('feedback-emoji').textContent = '🎉';
+        document.getElementById('feedback-heading').textContent = 'Spot on!';
+      } else {
+        fb.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+        document.getElementById('feedback-emoji').textContent = '💡';
+        document.getElementById('feedback-heading').textContent = 'Not quite — remember this:';
+      }
+      document.getElementById('feedback-detail').textContent = explanation;
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.textContent = currentIndex + 1 < questions.length ? 'Next →' : 'See Results 🏆';
+      fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function nextStep() {
+      playSound('click');
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        renderQuestion();
+      } else {
+        finishGame();
+      }
+    }
+
+    function finishGame() {
+      const total = questions.length;
+      const pct = Math.round((score / total) * 100);
+      let stars = 0;
+      if (pct >= 90) stars = 3;
+      else if (pct >= 70) stars = 2;
+      else if (pct >= 45) stars = 1;
+
+      // Save best progress
+      const prev = progress[currentGameId] || { stars: 0, bestScore: 0, total };
+      progress[currentGameId] = {
+        stars: Math.max(prev.stars, stars),
+        bestScore: Math.max(prev.bestScore, score),
+        total
+      };
+      saveProgress();
+
+      // Update header stars
+      let totalStars = 0;
+      GAMES.forEach(g => totalStars += (progress[g.id]?.stars || 0));
+      document.getElementById('header-stars').textContent = `${totalStars} / 18`;
+
+      // Populate Result Screen
+      const meta = GAMES.find(g => g.id === currentGameId);
+      document.getElementById('result-game-name').textContent = `Game ${meta.id} · ${meta.title}`;
+      document.getElementById('result-score').textContent = `${score} / ${total}`;
+      document.getElementById('result-accuracy').textContent = `${pct}%`;
+
+      if (stars === 3) {
+        document.getElementById('result-badge').textContent = '🏆';
+        document.getElementById('result-headline').textContent = 'Cultural Master!';
+        document.getElementById('result-subtext').textContent = 'Amazing job! You know this part of the notes inside out.';
+        playSound('win');
+        launchConfetti();
+      } else if (stars === 2) {
+        document.getElementById('result-badge').textContent = '🌟';
+        document.getElementById('result-headline').textContent = 'Great Work!';
+        document.getElementById('result-subtext').textContent = 'Almost perfect! Review the notes below and try for 3 stars.';
+        playSound('win');
+      } else {
+        document.getElementById('result-badge').textContent = '📚';
+        document.getElementById('result-headline').textContent = 'Keep Practising!';
+        document.getElementById('result-subtext').textContent = 'Check your mistakes below or peek at the Study Notes, then try again!';
+      }
+
+      document.getElementById('result-stars').innerHTML = [1, 2, 3].map(n =>
+        `<span class="${n <= stars ? 'opacity-100' : 'opacity-20 grayscale'}">⭐</span>`
+      ).join('');
+
+      // Mistake review
+      const reviewBox = document.getElementById('mistake-review-box');
+      const mistakeList = document.getElementById('mistake-list');
+      if (mistakes.length > 0) {
+        reviewBox.classList.remove('hidden');
+        mistakeList.innerHTML = mistakes.map(m =>
+          `<li class="bg-white p-2.5 rounded-xl border border-rose-100">
+            <p class="font-semibold text-stone-800">${m.q}</p>
+            <p class="text-emerald-700 font-bold text-xs mt-0.5">✓ Answer: ${m.ans}</p>
+          </li>`
+        ).join('');
+      } else {
+        reviewBox.classList.add('hidden');
+      }
+
+      const nextGameBtn = document.getElementById('next-game-btn');
+      nextGameBtn.textContent = currentGameId < 6 ? `Play Game ${currentGameId + 1} →` : 'Play Game 1 →';
+
+      showScreen('result-screen');
+    }
+
+    /* =========================================================================
+       9. STUDY NOTES & RESET MODALS
+       ========================================================================= */
+    let activeNoteIdx = 0;
+
+    function openNotesModal() {
+      playSound('click');
+      if (currentGameId) activeNoteIdx = currentGameId - 1;
+      renderNotesModal();
+      document.getElementById('notes-modal').classList.remove('hidden');
+    }
+
+    function closeNotesModal() {
+      document.getElementById('notes-modal').classList.add('hidden');
+    }
+
+    function renderNotesModal() {
+      const tabs = document.getElementById('notes-tabs');
+      tabs.innerHTML = STUDY_NOTES.map((n, idx) => `
+        <button onclick="activeNoteIdx=${idx}; renderNotesModal();"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+            idx === activeNoteIdx
+              ? 'bg-amber-500 text-white shadow-xs'
+              : 'bg-white text-stone-600 hover:bg-amber-100 border border-amber-200'
+          }">
+          ${n.label}
+        </button>
+      `).join('');
+
+      const note = STUDY_NOTES[activeNoteIdx];
+      document.getElementById('notes-content').innerHTML = `
+        <h4 class="font-display text-lg font-bold text-amber-900">${note.title}</h4>
+        ${note.html}
+      `;
+    }
+
+    function openResetModal() {
+      playSound('click');
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetProgress() {
+      progress = {};
+      saveProgress();
+      closeResetModal();
+      renderHub();
+    }
+
+    /* =========================================================================
+       10. INITIALIZATION
+       ========================================================================= */
+    window.onload = function () {
+      loadProgress();
+      resizeConfetti();
+      renderHub();
+    };
+  </script>
+</body>
+</html>
